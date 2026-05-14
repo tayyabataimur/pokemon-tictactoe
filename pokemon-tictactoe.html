@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<!-- saved from url=(0037)https://pokemon-tictactoe.vercel.app/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style>body {transition: opacity ease-in 0.2s; } 
+body[unresolved] {opacity: 0; display: block; overflow: hidden; position: relative; } 
+</style>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Pokémon Tic Tac Toe</title>
+  <link href="./Pokémon Tic Tac Toe_files/css2" rel="stylesheet">
+  <style>
+    :root {
+      --pika: #FFD700;
+      --char: #FF6B35;
+      --bg: #1a1a2e;
+      --card: #16213e;
+      --accent: #0f3460;
+      --text: #e0e0e0;
+      --win-glow: #FFD700;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Press Start 2P', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    h1 {
+      font-size: clamp(10px, 3.5vw, 18px);
+      color: var(--pika);
+      text-align: center;
+      margin-bottom: 16px;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+      letter-spacing: 1px;
+    }
+    /* ---- MODE SELECT ---- */
+    #mode-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .mode-title { font-size: clamp(8px, 2.8vw, 13px); color: #ccc; text-align: center; margin-bottom: 8px; }
+    .mode-cards { display: flex; gap: 16px; width: 100%; justify-content: center; }
+    .mode-card {
+      flex: 1; background: var(--card); border: 3px solid var(--accent);
+      border-radius: 14px; padding: 20px 12px; text-align: center; cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mode-card:hover { border-color: var(--pika); box-shadow: 0 0 16px rgba(255,215,0,0.4); transform: translateY(-3px); }
+    .mode-card:active { transform: scale(0.96); }
+    .mode-card .mode-sprites { display: flex; justify-content: center; align-items: center; gap: 4px; margin-bottom: 12px; }
+    .mode-card .mode-sprites img { width: 50px; height: 50px; image-rendering: pixelated; }
+    .mode-card .mode-label { font-size: clamp(7px, 2vw, 10px); color: var(--pika); }
+    .mode-card .mode-sub { font-size: clamp(5px, 1.5vw, 8px); color: #888; margin-top: 6px; line-height: 1.6; }
+    .vs-text { font-size: 10px; color: #555; align-self: center; }
+    /* ---- DIFFICULTY ---- */
+    #diff-screen {
+      display: none; flex-direction: column; align-items: center; gap: 20px;
+      width: 100%; max-width: 420px;
+    }
+    .diff-title { font-size: clamp(8px, 2.5vw, 12px); color: #ccc; text-align: center; }
+    .diff-cards { display: flex; gap: 16px; width: 100%; justify-content: center; }
+    .diff-card {
+      flex: 1; background: var(--card); border: 3px solid var(--accent);
+      border-radius: 14px; padding: 18px 10px; text-align: center; cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .diff-card:hover { border-color: var(--pika); box-shadow: 0 0 12px rgba(255,215,0,0.4); transform: translateY(-2px); }
+    .diff-card:active { transform: scale(0.96); }
+    .diff-card .diff-icon { font-size: 28px; margin-bottom: 10px; }
+    .diff-card .diff-label { font-size: clamp(7px, 2vw, 10px); color: var(--pika); }
+    .diff-card .diff-sub { font-size: clamp(5px, 1.5vw, 8px); color: #888; margin-top: 6px; line-height: 1.6; }
+    .back-btn {
+      font-family: 'Press Start 2P', monospace; font-size: clamp(6px, 1.8vw, 9px);
+      padding: 8px 16px; background: transparent; color: #666; border: 2px solid #444;
+      border-radius: 8px; cursor: pointer; transition: color 0.2s, border-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .back-btn:hover { color: #aaa; border-color: #666; }
+    /* ---- GAME SCREEN ---- */
+    #game-screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+    .mode-badge {
+      font-size: clamp(5px, 1.6vw, 8px); color: #666; margin-bottom: 10px;
+      border: 1px solid #333; padding: 4px 10px; border-radius: 20px; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s; -webkit-tap-highlight-color: transparent;
+    }
+    .mode-badge:hover { color: #999; border-color: #555; }
+    .scoreboard { display: flex; gap: 12px; margin-bottom: 16px; width: 100%; max-width: 420px; justify-content: center; }
+    .score-card { flex: 1; background: var(--card); border: 3px solid var(--accent); border-radius: 12px; padding: 10px 8px; text-align: center; transition: border-color 0.3s, box-shadow 0.3s; }
+    .score-card.active-turn { border-color: var(--pika); box-shadow: 0 0 12px var(--pika); }
+    .score-card.active-turn.char-active { border-color: var(--char); box-shadow: 0 0 12px var(--char); }
+    .score-card img { width: 56px; height: 56px; image-rendering: pixelated; }
+    .score-card .name { font-size: 7px; margin-top: 4px; color: #aaa; }
+    .score-card .score-val { font-size: 22px; margin-top: 6px; font-weight: bold; }
+    .score-card.pika .score-val { color: var(--pika); }
+    .score-card.char .score-val { color: var(--char); }
+    .score-card.draws .score-val { color: #aaa; }
+    .status-bar { font-size: clamp(7px, 2.5vw, 11px); margin-bottom: 14px; text-align: center; min-height: 28px; color: #ccc; transition: color 0.3s; }
+    .status-bar.pika-turn { color: var(--pika); }
+    .status-bar.char-turn { color: var(--char); }
+    .status-bar.win { color: #fff; font-size: clamp(8px, 3vw, 13px); }
+    .status-bar.thinking { color: #b8a0ff; animation: blink 0.8s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 360px; margin-bottom: 20px; }
+    .cell {
+      aspect-ratio: 1; background: var(--card); border: 3px solid var(--accent);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s, transform 0.1s, border-color 0.2s;
+      -webkit-tap-highlight-color: transparent; position: relative; overflow: hidden;
+    }
+    .cell:hover:not(.taken):not(.blocked) { border-color: rgba(255,215,0,0.4); }
+    .cell:active { transform: scale(0.93); }
+    .cell.taken { cursor: default; }
+    .cell.blocked { cursor: not-allowed; }
+    .cell.win-cell { border-color: var(--win-glow) !important; box-shadow: 0 0 16px var(--win-glow); background: #2a2a10; animation: pulse-win 0.8s infinite alternate; }
+    @keyframes pulse-win { from{box-shadow:0 0 8px var(--win-glow)} to{box-shadow:0 0 24px var(--win-glow)} }
+    .cell img { width: 70%; height: 70%; object-fit: contain; image-rendering: pixelated; animation: pop-in 0.2s cubic-bezier(0.36,0.07,0.19,0.97); }
+    @keyframes pop-in { 0%{transform:scale(0) rotate(-15deg);opacity:0} 60%{transform:scale(1.2) rotate(5deg);opacity:1} 100%{transform:scale(1) rotate(0deg);opacity:1} }
+    .btn { font-family:'Press Start 2P',monospace; font-size:clamp(8px,2.5vw,11px); padding:14px 28px; background:var(--accent); color:var(--pika); border:3px solid var(--pika); border-radius:10px; cursor:pointer; transition:background 0.2s,transform 0.1s,box-shadow 0.2s; text-transform:uppercase; letter-spacing:1px; -webkit-tap-highlight-color:transparent; }
+    .btn:hover { background:#1a4a80; box-shadow:0 0 10px var(--pika); }
+    .btn:active { transform:scale(0.95); }
+    #confetti-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; }
+  </style>
+</head>
+<body>
+<canvas id="confetti-canvas" width="1470" height="783"></canvas>
+<h1>⚡ Pokémon Tic Tac Toe 🔥</h1>
+
+<!-- MODE SELECT -->
+<div id="mode-screen" style="display: flex;">
+  <div class="mode-title">Choose Your Battle Mode!</div>
+  <div class="mode-cards">
+    <div class="mode-card" id="btn-2p">
+      <div class="mode-sprites">
+        <img src="./Pokémon Tic Tac Toe_files/25.png" alt="Pikachu">
+        <span class="vs-text">VS</span>
+        <img src="./Pokémon Tic Tac Toe_files/4.png" alt="Charmander">
+      </div>
+      <div class="mode-label">2 PLAYERS</div>
+      <div class="mode-sub">Play with a friend locally</div>
+    </div>
+    <div class="mode-card" id="btn-cpu">
+      <div class="mode-sprites">
+        <img src="./Pokémon Tic Tac Toe_files/25.png" alt="Pikachu">
+        <span class="vs-text">VS</span>
+        <img src="./Pokémon Tic Tac Toe_files/150.png" alt="Mewtwo">
+      </div>
+      <div class="mode-label">VS COMPUTER</div>
+      <div class="mode-sub">Challenge the AI trainer!</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIFFICULTY SELECT -->
+<div id="diff-screen" style="display: none;">
+  <div class="diff-title">Choose Difficulty!</div>
+  <div class="diff-cards">
+    <div class="diff-card" id="btn-easy">
+      <div class="diff-icon">🌿</div>
+      <div class="diff-label">EASY</div>
+      <div class="diff-sub">Random moves — a warm-up!</div>
+    </div>
+    <div class="diff-card" id="btn-hard">
+      <div class="diff-icon">💀</div>
+      <div class="diff-label">IMPOSSIBLE</div>
+      <div class="diff-sub">Perfect Minimax AI — can you draw?</div>
+    </div>
+  </div>
+  <button class="back-btn" id="btn-back-diff">← Back</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" style="display: none;">
+  <div class="mode-badge" id="mode-badge">↩ Change Mode</div>
+  <div class="scoreboard">
+    <div class="score-card pika" id="pika-card">
+      <img src="./Pokémon Tic Tac Toe_files/25.png" alt="Pikachu">
+      <div class="name">PIKACHU</div>
+      <div class="score-val" id="pika-score">0</div>
+    </div>
+    <div class="score-card draws" id="draws-card">
+      <img src="./Pokémon Tic Tac Toe_files/132.png" alt="Ditto">
+      <div class="name">DRAWS</div>
+      <div class="score-val" id="draws-score">0</div>
+    </div>
+    <div class="score-card char" id="char-card">
+      <img src="./Pokémon Tic Tac Toe_files/4.png" alt="Charmander">
+      <div class="name" id="char-name">CHARMANDER</div>
+      <div class="score-val" id="char-score">0</div>
+    </div>
+  </div>
+  <div class="status-bar pika-turn" id="status">⚡ Pikachu's turn!</div>
+  <div class="board" id="board">
+    <div class="cell" data-i="0"></div>
+    <div class="cell" data-i="1"></div>
+    <div class="cell" data-i="2"></div>
+    <div class="cell" data-i="3"></div>
+    <div class="cell" data-i="4"></div>
+    <div class="cell" data-i="5"></div>
+    <div class="cell" data-i="6"></div>
+    <div class="cell" data-i="7"></div>
+    <div class="cell" data-i="8"></div>
+  </div>
+  <button class="btn" id="new-game-btn">New Game</button>
+</div>
+
+<script>
+  var PIKACHU    = 'X';
+  var CHARMANDER = 'O';
+  var PIKA_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png';
+  var CHAR_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png';
+  var WIN_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  var board = Array(9).fill(null);
+  var currentPlayer = PIKACHU;
+  var gameOver  = false;
+  var scores    = { X:0, O:0, D:0 };
+  var vsComputer = false;
+  var difficulty = 'hard';
+  var aiThinking = false;
+
+  var modeScreen   = document.getElementById('mode-screen');
+  var diffScreen   = document.getElementById('diff-screen');
+  var gameScreen   = document.getElementById('game-screen');
+  var cells        = document.querySelectorAll('.cell');
+  var statusEl     = document.getElementById('status');
+  var pikaScoreEl  = document.getElementById('pika-score');
+  var charScoreEl  = document.getElementById('char-score');
+  var drawsScoreEl = document.getElementById('draws-score');
+  var pikaCard     = document.getElementById('pika-card');
+  var charCard     = document.getElementById('char-card');
+  var charNameEl   = document.getElementById('char-name');
+  var modeBadge    = document.getElementById('mode-badge');
+
+  function showScreen(name) {
+    modeScreen.style.display = 'none';
+    diffScreen.style.display = 'none';
+    gameScreen.style.display = 'none';
+    if (name === 'mode') modeScreen.style.display = 'flex';
+    if (name === 'diff') diffScreen.style.display = 'flex';
+    if (name === 'game') gameScreen.style.display = 'flex';
+  }
+
+  document.getElementById('btn-2p').addEventListener('click', function() {
+    vsComputer = false; startGame();
+  });
+  document.getElementById('btn-cpu').addEventListener('click', function() {
+    showScreen('diff');
+  });
+  document.getElementById('btn-easy').addEventListener('click', function() {
+    vsComputer = true; difficulty = 'easy'; startGame();
+  });
+  document.getElementById('btn-hard').addEventListener('click', function() {
+    vsComputer = true; difficulty = 'hard'; startGame();
+  });
+  document.getElementById('btn-back-diff').addEventListener('click', function() {
+    showScreen('mode');
+  });
+  modeBadge.addEventListener('click', function() {
+    stopConfetti();
+    scores = { X:0, O:0, D:0 };
+    pikaScoreEl.textContent = '0';
+    charScoreEl.textContent = '0';
+    drawsScoreEl.textContent = '0';
+    showScreen('mode');
+  });
+
+  function startGame() {
+    if (vsComputer) {
+      charNameEl.textContent = 'CPU';
+      modeBadge.textContent  = (difficulty === 'easy' ? '↳ Easy CPU' : '↳ Impossible CPU');
+    } else {
+      charNameEl.textContent = 'CHARMANDER';
+      modeBadge.textContent  = '↳ Change Mode';
+    }
+    showScreen('game');
+    resetGame();
+  }
+
+  function updateTurnHighlight() {
+    pikaCard.classList.remove('active-turn','char-active');
+    charCard.classList.remove('active-turn','char-active');
+    if (currentPlayer === PIKACHU) pikaCard.classList.add('active-turn');
+    else charCard.classList.add('active-turn','char-active');
+  }
+
+  function checkWin(b) {
+    for (var li = 0; li < WIN_LINES.length; li++) {
+      var a = WIN_LINES[li][0], c = WIN_LINES[li][1], d = WIN_LINES[li][2];
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: [a,c,d] };
+    }
+    var full = true;
+    for (var k = 0; k < 9; k++) { if (!b[k]) { full = false; break; } }
+    if (full) return { winner: 'DRAW', line: [] };
+    return null;
+  }
+
+  function placeMarker(idx, player) {
+    board[idx] = player;
+    var cell = cells[idx];
+    var img  = document.createElement('img');
+    img.src  = player === PIKACHU ? PIKA_SPRITE : CHAR_SPRITE;
+    img.alt  = player === PIKACHU ? 'Pikachu' : 'Charmander';
+    cell.appendChild(img);
+    cell.classList.add('taken');
+  }
+
+  function setBlockedState(blocked) {
+    cells.forEach(function(cell) {
+      if (blocked) cell.classList.add('blocked');
+      else cell.classList.remove('blocked');
+    });
+  }
+
+  function handleResult(result) {
+    gameOver = true;
+    setBlockedState(false);
+    if (result.winner === 'DRAW') {
+      scores.D++;
+      drawsScoreEl.textContent = scores.D;
+      statusEl.textContent = "🌀 Ditto says it's a DRAW!";
+      statusEl.className = 'status-bar';
+      pikaCard.classList.remove('active-turn','char-active');
+      charCard.classList.remove('active-turn','char-active');
+    } else if (result.winner === PIKACHU) {
+      scores.X++;
+      pikaScoreEl.textContent = scores.X;
+      statusEl.textContent = '⚡ PIKACHU WINS! Pika Pika!';
+      statusEl.className = 'status-bar pika-turn win';
+      result.line.forEach(function(i){ cells[i].classList.add('win-cell'); });
+      launchConfetti('#FFD700');
+    } else {
+      scores.O++;
+      charScoreEl.textContent = scores.O;
+      statusEl.textContent = vsComputer ? '🤖 COMPUTER WINS! No mercy!' : '🔥 CHARMANDER WINS! Char!';
+      statusEl.className = 'status-bar char-turn win';
+      result.line.forEach(function(i){ cells[i].classList.add('win-cell'); });
+      launchConfetti('#FF6B35');
+    }
+  }
+
+  function updateStatusForTurn() {
+    if (currentPlayer === PIKACHU) {
+      statusEl.textContent = '⚡ Pikachu\'s turn!';
+      statusEl.className = 'status-bar pika-turn';
+    } else {
+      var name = vsComputer ? 'Computer' : 'Charmander';
+      statusEl.textContent = '🔥 ' + name + '\'s turn!';
+      statusEl.className = 'status-bar char-turn';
+    }
+  }
+
+  function handleClick(idx) {
+    if (gameOver || board[idx] || aiThinking) return;
+    if (vsComputer && currentPlayer === CHARMANDER) return;
+    placeMarker(idx, currentPlayer);
+    var result = checkWin(board);
+    if (result) { handleResult(result); return; }
+    currentPlayer = currentPlayer === PIKACHU ? CHARMANDER : PIKACHU;
+    updateTurnHighlight();
+    if (vsComputer && currentPlayer === CHARMANDER) triggerAI();
+    else updateStatusForTurn();
+  }
+
+  cells.forEach(function(cell) {
+    cell.addEventListener('click', function(){ handleClick(+cell.dataset.i); });
+    cell.addEventListener('touchend', function(e){ e.preventDefault(); handleClick(+cell.dataset.i); });
+  });
+  document.getElementById('new-game-btn').addEventListener('click', resetGame);
+
+  function resetGame() {
+    board = Array(9).fill(null);
+    currentPlayer = PIKACHU;
+    gameOver = false;
+    aiThinking = false;
+    stopConfetti();
+    cells.forEach(function(cell) {
+      cell.innerHTML = '';
+      cell.classList.remove('taken','win-cell','blocked');
+    });
+    statusEl.textContent = '⚡ Pikachu\'s turn!';
+    statusEl.className = 'status-bar pika-turn';
+    updateTurnHighlight();
+  }
+
+  /* ===== AI ===== */
+  function triggerAI() {
+    aiThinking = true;
+    setBlockedState(true);
+    statusEl.textContent = '🤖 Computer is thinking...';
+    statusEl.className = 'status-bar thinking';
+    var delay = 300 + Math.random() * 250;
+    setTimeout(function() {
+      var move = difficulty === 'easy' ? getEasyMove(board) : getBestMove(board);
+      aiThinking = false;
+      setBlockedState(false);
+      if (move === -1) return;
+      placeMarker(move, CHARMANDER);
+      var result = checkWin(board);
+      if (result) { handleResult(result); return; }
+      currentPlayer = PIKACHU;
+      updateTurnHighlight();
+      updateStatusForTurn();
+    }, delay);
+  }
+
+  function getEasyMove(b) {
+    var empty = [];
+    for (var i = 0; i < 9; i++) { if (b[i] === null) empty.push(i); }
+    if (!empty.length) return -1;
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
+  function minimax(b, isMax, depth, alpha, beta) {
+    var result = checkWin(b);
+    if (result) {
+      if (result.winner === CHARMANDER) return 10 - depth;
+      if (result.winner === PIKACHU)    return depth - 10;
+      return 0;
+    }
+    if (isMax) {
+      var best = -Infinity;
+      for (var i = 0; i < 9; i++) {
+        if (b[i] === null) {
+          b[i] = CHARMANDER;
+          var s = minimax(b, false, depth+1, alpha, beta);
+          b[i] = null;
+          if (s > best) best = s;
+          if (best > alpha) alpha = best;
+          if (beta <= alpha) break;
+        }
+      }
+      return best;
+    } else {
+      var best2 = Infinity;
+      for (var j = 0; j < 9; j++) {
+        if (b[j] === null) {
+          b[j] = PIKACHU;
+          var s2 = minimax(b, true, depth+1, alpha, beta);
+          b[j] = null;
+          if (s2 < best2) best2 = s2;
+          if (best2 < beta) beta = best2;
+          if (beta <= alpha) break;
+        }
+      }
+      return best2;
+    }
+  }
+
+  function getBestMove(b) {
+    var bestScore = -Infinity, bestMove = -1;
+    for (var i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = CHARMANDER;
+        var score = minimax(b, false, 0, -Infinity, Infinity);
+        b[i] = null;
+        if (score > bestScore) { bestScore = score; bestMove = i; }
+      }
+    }
+    return bestMove;
+  }
+
+  /* ===== Confetti ===== */
+  var canvas = document.getElementById('confetti-canvas');
+  var ctx    = canvas.getContext('2d');
+  var confettiParticles = [], confettiAnim = null;
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function launchConfetti(color) {
+    confettiParticles = [];
+    for (var i = 0; i < 120; i++) {
+      confettiParticles.push({
+        x: Math.random()*canvas.width, y: Math.random()*canvas.height - canvas.height,
+        w: Math.random()*10+5, h: Math.random()*6+3,
+        color: [color,'#fff','#ff4444','#44ff44','#4444ff','#ffaa00'][Math.floor(Math.random()*6)],
+        speed: Math.random()*3+2, angle: Math.random()*Math.PI*2,
+        spin: (Math.random()-0.5)*0.2, drift: (Math.random()-0.5)*1.5
+      });
+    }
+    if (confettiAnim) cancelAnimationFrame(confettiAnim);
+    animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confettiParticles.forEach(function(p) {
+      p.y+=p.speed; p.x+=p.drift; p.angle+=p.spin;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.angle);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    });
+    confettiParticles = confettiParticles.filter(function(p){ return p.y < canvas.height+20; });
+    if (confettiParticles.length > 0) confettiAnim = requestAnimationFrame(animateConfetti);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+
+  function stopConfetti() {
+    if (confettiAnim) cancelAnimationFrame(confettiAnim);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confettiParticles = [];
+  }
+
+  showScreen('mode');
+</script>
+
+
+<div id="give-freely-root-bcjindcccaagfpapjjmafapmmgkkhgoa" class="give-freely-root" data-extension-id="bcjindcccaagfpapjjmafapmmgkkhgoa" data-extension-name="JSON Formatter" style="display: block;"><template shadowrootmode="open"></template></div><veepn-lock-screen><template shadowrootmode="open"><style>html{box-sizing:border-box;text-size-adjust:100%;word-break:normal;tab-size:4}*,:before,:after{background-repeat:no-repeat;box-sizing:border-box}:before,:after{text-decoration:inherit;vertical-align:inherit}*{padding:0;margin:0}hr{overflow:visible;height:0;color:inherit;border:0;border-top:1px solid}details,main{display:block}summary{display:list-item}small{font-size:80%}[hidden]{display:none!important}abbr[title]{border-bottom:none;text-decoration:underline;text-decoration:underline dotted}a{background-color:transparent}a:active,a:hover{outline-width:0}code,kbd,pre,samp{font-family:monospace}pre{font-size:1em}b,strong{font-weight:bolder}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{border-color:inherit;text-indent:0}iframe{border-style:none}input{border-radius:0}[type=number]::-webkit-inner-spin-button,[type=number]::-webkit-outer-spin-button{height:auto}[type=search]{appearance:textfield;outline-offset:-2px}[type=search]::-webkit-search-decoration{appearance:none}textarea{overflow:auto;resize:vertical}button,input,optgroup,select,textarea{font:inherit;color:inherit}optgroup{font-weight:700}button{overflow:visible}button,select{text-transform:none}button,[type=button],[type=reset],[type=submit],[role=button]{cursor:pointer}button::-moz-focus-inner,[type=button]::-moz-focus-inner,[type=reset]::-moz-focus-inner,[type=submit]::-moz-focus-inner{border-style:none;padding:0}button,html [type=button],[type=reset],[type=submit]{appearance:auto}button,input,select,textarea{background-color:transparent;border-style:none}button:-moz-focusring,[type=button]::-moz-focus-inner,[type=reset]::-moz-focus-inner,[type=submit]::-moz-focus-inner{outline:1px dotted ButtonText}select{appearance:none}a:focus,button:focus,input:focus,select:focus,textarea:focus{outline-width:0}select::-ms-expand{display:none}select::-ms-value{color:currentcolor}legend{border:0;color:inherit;display:table;white-space:normal;max-width:100%}::-webkit-file-upload-button{appearance:auto;color:inherit;font:inherit}[disabled]{cursor:default}img{border-style:none}progress{vertical-align:baseline}[aria-busy=true]{cursor:progress}[aria-controls]{cursor:pointer}[aria-disabled=true]{cursor:default}ul,ol{list-style-type:none}figure{margin:0}@keyframes slide-in{0%{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.gradient-blue{background:radial-gradient(106.41% 128.47% at 50.15% 128.47%,#23abff,#3066ff)}.gradient-green{background:radial-gradient(92.26% 118.88% at 50.15% .13%,#00c3c3,#00aab3)}.gradient-purple{background:radial-gradient(165.12% 115.56% at 50.15% .13%,#a15aff,#00a0eb)}.bg-blue{background-color:#f2f5ff}.bg-purple{background-color:#f7f0ff}.bg-green{background-color:#ebffed}.lock-screen{font-family:FigtreeVF,sans-serif;letter-spacing:normal;position:fixed;z-index:2147483638;right:24px;bottom:24px;width:327px;border-radius:24px;overflow:hidden;box-shadow:0 24px 32px #00000014;animation:slide-in .3s ease-in-out forwards}.lock-screen__content{position:relative;padding:24px 24px 64px}.lock-screen__close{position:absolute;top:16px;right:16px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;opacity:.5}.lock-screen__label{height:26px;width:fit-content;border-radius:50px;background-color:#fff3;padding-inline:16px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:12px;line-height:18px;margin:-8px auto 16px}.lock-screen__title{color:#fff;text-align:center;font-size:20px;line-height:28px;font-weight:600;margin-bottom:8px}.lock-screen__description{color:#f5f6f7;text-align:center;font-size:14px;line-height:20px}.lock-screen__description b{font-weight:600}.lock-screen__card{position:relative;z-index:1;margin-top:-44px;background-color:#fff;border-radius:24px;padding:32px 20px 20px}.lock-screen__inner{margin-bottom:24px}.lock-screen__submit{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px;height:40px;width:100%;border-radius:12px;padding-inline:16px;background-color:#f70;color:#fff;margin-bottom:16px}.lock-screen__skip{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;color:#82829c;margin-inline:auto}.price-card{border:1px solid #f2f2fc;background:linear-gradient(254.14deg,#fafbff .04%,#f5f8ff 100.04%);border-radius:24px;padding:24px 28px}.price-card__label{color:#4a5764;text-align:center;font-size:14px;line-height:20px;text-transform:uppercase;margin-bottom:16px}.price-card__price{display:flex;justify-content:center;align-items:flex-start;column-gap:2px;margin-bottom:12px}.price-card__currency{color:#515478;font-size:18px;line-height:28px}.price-card__number{color:#14142a;text-align:center;font-size:64px;line-height:54px}.price-card__wrap{display:flex;flex-direction:column}.price-card__decimal{color:#515478;font-size:18px;line-height:28px;font-weight:600}.price-card__period{color:#515478;font-size:14px;line-height:20px;margin-top:-6px}.price-card__discount{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:12px}.price-card__discount-divider{position:absolute;z-index:0;top:50%;left:0;width:100%;height:1px;background-color:#dbe2f9;transform:translateY(-50%)}.price-card__discount-icon{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%)}.price-card__discount-text{position:relative;z-index:2;color:#fff;font-size:12px;font-weight:600;line-height:18px}.price-card__features{display:flex;align-items:center;justify-content:center;column-gap:16px}.price-card__feature{color:#222e3a;font-size:14px;line-height:20px;display:flex;align-items:center;gap:6px}.price-card__feature:before{content:"";display:block;width:4px;height:4px;background-color:#20df9e;border-radius:50%;flex-shrink:0}.features-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.features-list__item{display:flex;flex-direction:column;align-items:center;gap:6px}.features-list__icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center}.features-list__text{color:#293a53;text-align:center;font-size:16px;line-height:24px;letter-spacing:-.1px}</style></template><style>@font-face{font-family:FigtreeVF;src:url(chrome-extension://majdfhpaihoncoakbjgbdhglocklcgno/fonts/FigtreeVF.woff2) format("woff2 supports variations"),url(chrome-extension://majdfhpaihoncoakbjgbdhglocklcgno/fonts/FigtreeVF.woff2) format("woff2-variations");font-weight:100 1000;font-display:swap}</style></veepn-lock-screen></body></html>
